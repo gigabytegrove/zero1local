@@ -43,6 +43,6 @@ During an approved transfer the **power** light may temporarily override normal 
 3. Check the matching information in **Notifications**, **System** or **Storage → Drives**.
 4. Avoid disconnecting a drive or power-cycling during RAID recovery, active writes or updates without understanding the reported problem.
 
-This is a guide to **v1.3.5 default behavior**. Device-specific custom patterns and hardware/USB capabilities vary. v1.3.5 is published as a **Beta / Release Candidate**, not Stable.
+This is a guide to **v1.3.5 default behavior**. Device-specific custom patterns and hardware/USB capabilities vary. v1.3.5 is now a historical Stable release; see [release history](../RELEASE-HISTORY.md) for current channels.
 
 [Back to Zero1Local](../README.md) · [Mobile and network guide](LAN-MOBILE-AND-NETWORK.md)

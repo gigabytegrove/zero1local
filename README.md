@@ -29,10 +29,15 @@ Zero1Local modernizes supported YXS / IronCow Zero1 network-attached storage dev
 
 [Releases and downloads](https://github.com/gigabytegrove/zero1local/releases) · [Release history](RELEASE-HISTORY.md)
 
-**Current production release:** [Zero1Local v1.4.16 Stable](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.16) — approved by the owner on November 14, 2026. This release includes NAS account roles and managed SMB share access. v1.4.15 is the previous accepted production version. · [Report an issue](https://github.com/gigabytegrove/zero1local/issues) · [Syncria](https://github.com/gigabytegrove/syncria)
+**Latest stable release:** [v1.4.18](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18) (December 4, 2026). **In development:** v1.5.0. · [Report an issue](https://github.com/gigabytegrove/zero1local/issues) · [Syncria](https://github.com/gigabytegrove/syncria)
 
 > [!IMPORTANT]
-> **Stable production baseline — November 14, 2026:** [Zero1Local v1.4.16](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.16) is the owner-approved production release. Its exact package is `Zero1Local-v1.4.16-production.zip` (SHA-256: `298c2a96863c64a850a4531a758f1491be940d899eed5ea38809f856078b937d`). This supersedes v1.4.15. The release retains filesystem and Samba security limits documented in its [release notes](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.16). Owner approval does not certify every hardware/client configuration.
+> **Download:** [Zero1Local v1.4.18](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18). Package: `Zero1Local-v1.4.18-production.zip` (SHA-256: `fc040da65b7594e5d75716004e9902026701932a8b3a6aa82cf2abc59f0db69d`).
+>
+> **Release channels:** v1.4.17 and v1.4.18 were promoted from Alpha without changing the original ZIP files. The bundled documentation may still say Alpha; check the GitHub release page for the current channel.
+
+> [!IMPORTANT]
+> Versions prior to v1.4.18 have been withdrawn due to known defects. Existing installations should upgrade to the current Stable release after verifying their backups.
 
 > [!CAUTION]
 > **BACK UP YOUR DATA OUTSIDE THE NAS FIRST.** Installation, recovery, upgrades, storage migration, power interruptions, or hardware faults can cause service interruption or permanent data loss. Verify that you can restore from your independent backup. A second folder or drive inside the same appliance is not an independent disaster-recovery backup.
@@ -51,13 +56,13 @@ Zero1Local modernizes supported YXS / IronCow Zero1 network-attached storage dev
 | **Phone Transfer** | Android USB/MTP file transfers on compatible hardware, optional managed offload workflows |
 | **Guidance** | Built-in Help for the functions available on your appliance |
 
-Availability varies by hardware, kernel capabilities, filesystem, installed services, and release. Zero1Local does not invent unsupported storage features.
+Availability varies by hardware, kernel capabilities, filesystem, installed services, and release.
 
-### Established user experience (originally introduced in v1.3.5)
+### Interface and device controls
 
-- **Users & Groups** has separate **Users**, **Groups**, and **Account Policies** pages. Only the current page should be highlighted; v1.3.5 corrects an overlap that highlighted both Users and Account Policies.
+- **Users & Groups** has separate **Users**, **Groups**, and **Account Policies** pages.
 - **Mobile access on your LAN** remains available for authenticated Android/mobile pairing, allowed shared folders, browsing, uploads and downloads. The earlier managed WireGuard/VPN, cellular bootstrap and automatic public router mapping features have been retired; there is no need to expose the NAS to the Internet to use the LAN mobile client.
-- **System-managed device accounts** remain protected and are not presented as ordinary owner accounts. The NAS does not delete factory-era filesystem identities just to simplify the UI.
+- **System-managed device accounts** remain protected and are not presented as regular user accounts. The NAS does not delete factory-era filesystem identities just to simplify the UI.
 - **Status lights** have in-app animated examples for steady, fast-flashing and slow-flashing green/yellow/red indicators. A yellow power light and a yellow drive light mean different things; use **Hardware → Customize lights** or **Help → Status light meanings** for the illustrated guide.
 - **Quotas** require the supported filesystem/mount configuration and the `setquota` utility. Installing the optional tool does not automatically turn on filesystem quotas, remount your drives or reformat storage.
 
@@ -66,7 +71,7 @@ See the [LAN mobile and network guide](docs/LAN-MOBILE-AND-NETWORK.md) and [stat
 
 ## Hardware support
 
-The primary platform is the **YXS / IronCow Zero1 NAS**. The established native hardware profile uses a **Rockchip RK3568 EVB8 LP4 V10 ARM64** board, a vendor **Debian 11** environment and **Linux 5.10.198** kernel, with separate internal system storage and owner data normally mounted at `/disk0`.
+The primary platform is the **YXS / IronCow Zero1 NAS**. The established native hardware profile uses a **Rockchip RK3568 EVB8 LP4 V10 ARM64** board, a vendor **Debian 11** environment and **Linux 5.10.198** kernel, with separate internal system storage and user data normally mounted at `/disk0`.
 
 | Component | Practical boundary |
 | --- | --- |
@@ -83,7 +88,7 @@ Zero1Local uses the appliance's existing vendor operating system, kernel and boo
 
 ### Storage safety
 
-Zero1Local checks the physical identity of mounted Main Storage before allowing dependent services to treat it as writable owner storage. If the expected array disappears, the application is designed to protect against silently writing data into the underlying root/eMMC mount directory. A degraded RAID1 still needs repair, while RAID0 provides no redundancy.
+Zero1Local checks the physical identity of mounted Main Storage before allowing dependent services to treat it as writable data storage. If the expected array disappears, the application is designed to protect against silently writing data into the underlying root/eMMC mount directory. A degraded RAID1 still needs repair, while RAID0 provides no redundancy.
 
 Never create test files in an unverified `/disk0` mount, run unplanned filesystem repair, or force array creation to work around a failed installation preflight.
 
@@ -91,11 +96,11 @@ Never create test files in an unverified `/disk0` mount, run unplanned filesyste
 
 **Files and access:** Create and manage eligible shared folders; administer local users, groups, and permissions; work through the web File Manager; and share data using SMB or optional supported NFS services. Confirm that share paths actually reside on the expected mounted storage before changing permissions.
 
-**Containers:** Zero1Local can adopt and manage an existing Docker engine, including supported Compose workloads, images, networks and volumes. The existing Docker data root is important owner state: an unexpected data-root change must not be mistaken for empty or missing containers. Container features are optional, not requirements for NAS operation.
+**Containers:** Zero1Local can adopt and manage an existing Docker engine, including supported Compose workloads, images, networks and volumes. If containers appear to be missing, check that Docker is using its original data directory before making changes. Container features are optional, not requirements for NAS operation.
 
 **Network controls:** Manage supported DNS, hostname, VLAN, and LAN settings, with safeguards for changes that could disconnect administrators. Avoid exposing any of these management services to the public Internet.
 
-**Monitoring:** Home summarizes appliance health and items needing attention. **Notifications** shows unread notices, active tasks and completed activity, without manufacturing unread counts for items already read or dismissed. Background work remains accessible through its task details and history.
+**Monitoring:** Home summarizes appliance health and items needing attention. **Notifications** shows unread notices, active tasks and completed activity. Background work remains accessible through its task details and history.
 
 **Phone transfers:** USB/MTP is the primary established Android transfer path. Phone hardware and protocol availability vary. Unlock the device and select its file-transfer USB mode before expecting browsing/offload.
 
@@ -131,12 +136,12 @@ Syncria manages its own configuration and updates, and works independently with 
 1. Have an **independent, readable backup** of your files off the target NAS.
 2. Confirm this is a compatible YXS/IronCow Zero1, with a known IP address on a trusted LAN.
 3. Check current disk/RAID health, free space, power reliability, and your recovery options.
-4. Confirm the intended [GitHub Release](https://github.com/gigabytegrove/zero1local/releases) is approved for your device and review its notes and checksums.
+4. Confirm the intended [GitHub Release](https://github.com/gigabytegrove/zero1local/releases) supports your device and review its notes and checksums.
 5. Use only an intact, matched release package. Do not mix installer files between versions.
 
 ### Download the official production package
 
-When a qualified release is available, download its exact named asset from [Releases](https://github.com/gigabytegrove/zero1local/releases):
+Download the production ZIP from [Releases](https://github.com/gigabytegrove/zero1local/releases):
 
 ```text
 Zero1Local-vX.Y.Z-production.zip
@@ -201,6 +206,18 @@ The installer verifies payload integrity, compatibility, storage readiness, reco
 > [!WARNING]
 > First-time installation modifies appliance management. Do not bypass preflight checks, manually repartition drives, flash firmware, or improvise factory bootstrap. If any safety check fails, investigate the cause instead of forcing deployment.
 
+### Factory-fresh storage and installation failures
+
+A never-registered appliance may have no initialized Main Storage. The installer deliberately refuses to use root/eMMC for user files. With established authorized root access, collect read-only storage evidence:
+
+```bash
+lsblk -o NAME,PATH,SIZE,TYPE,FSTYPE,UUID,MOUNTPOINT,MODEL
+findmnt -n -o SOURCE,FSTYPE,OPTIONS --mountpoint /disk0
+cat /proc/mdstat
+```
+
+An independently backed-up, positively identified ext4 or XFS data volume mounted read-write at `/disk0` can be adopted through the supported installer. NTFS/fuseblk is not a supported adoption path. Do not format unknown drives, mount individual RAID members or remove the storage guard to bypass preflight. Ask for help with the inventory if unsure. For a failed install, preserve `/var/log/zero1-local/install-*.log` and the Windows installer log, redacting credentials before sharing. See [issue #4](https://github.com/gigabytegrove/zero1local/issues/4) for the known v1.4.17 fresh-install and rollback report; v1.4.18 Stable contains targeted corrections; complete physical qualification remains outstanding.
+
 ### First login and checklist
 
 After a successful installation, on the **private LAN**:
@@ -223,7 +240,7 @@ The Updates screen distinguishes **Installed**, **Latest found**, **Last checked
 | Channel | Eligible releases |
 | --- | --- |
 | **Stable** | Published non-prerelease versions |
-| **Beta / Release Candidate** | Published stable releases and eligible prereleases |
+| **Beta / Release Candidate** | Stable and Beta/RC releases; excludes Alpha |
 | **Alpha** | All published release classes |
 | **Draft** | Never included |
 
@@ -281,7 +298,7 @@ Zero1Local is designed for a **trusted local network or segmented VLAN**. No pub
 
 **Do not forward NAS management, recovery, SMB, NFS, or SSH services to the open Internet.** Use a firewall and trusted private VPN where remote administration is necessary. The retained vendor OS/kernel may no longer receive all upstream security fixes. VLAN isolation, least privilege, working backups and carefully controlled access are particularly important.
 
-Never include passwords, Recovery Keys, cloud service credentials, VPN private keys, SSH keys, full connection files or owner data in a public support report.
+Never include passwords, Recovery Keys, cloud service credentials, VPN private keys, SSH keys, full connection files or user data in a public support report.
 
 ## Troubleshooting
 
@@ -308,13 +325,13 @@ Never include passwords, Recovery Keys, cloud service credentials, VPN private k
 
 ## Release and deployment status
 
-**v1.4.16 is the current approved Stable production release**. See its [release notes and unchanged production download](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.16) and the [complete release index](RELEASE-HISTORY.md). v1.4.15 is the previously accepted production baseline. Release metadata and documentation changes do not modify installed NAS systems. Publication of documentation does not modify installed systems. A downloadable GitHub release is not proof that cold-boot, data restore, rollback and every hardware combination have been independently qualified.
+v1.4.18 includes installation and recovery fixes. Automated build and package tests passed; testing of factory-fresh installations and rollback on physical hardware is ongoing. v1.5.0 is in development. See the [release notes](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18) and [release history](RELEASE-HISTORY.md).
 
 ## Support and feedback
 
-Use the repository's [Issues](https://github.com/gigabytegrove/zero1local/issues) page for user-facing bug reports and documentation issues. Include the **Zero1Local version, appliance model, relevant storage/network topology, reproduction steps, what actually happened and redacted error output**. For updater issues include the release channel and exact package filename. If an operation affected storage, do not proceed with destructive troubleshooting before preserving evidence and backups.
+Use the repository's [Issues](https://github.com/gigabytegrove/zero1local/issues) page for bug reports, feature requests and documentation corrections. Include the **Zero1Local version, appliance model, storage and network setup, steps to reproduce the issue, and relevant logs with sensitive information removed**. For updater issues include the release channel and exact package filename. If an operation affected storage, do not proceed with destructive troubleshooting before preserving evidence and backups.
 
-The public repository is the **release/distribution repository**, not the editable development-source repository. It holds compiled distribution packages and their notes, metadata, and owner-facing documentation. Development implementation and internal engineering materials are maintained separately.
+This repository contains Zero1Local releases, documentation and issue tracking. Source development is maintained separately.
 
 ## License, warranty and attribution
 

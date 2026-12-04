@@ -1,6 +1,6 @@
 # Mobile access and network services — Zero1Local v1.3.5
 
-Zero1Local is designed primarily for use on a **trusted local network**. The v1.3.5 package is available as a [Beta / Release Candidate](https://github.com/gigabytegrove/zero1local/releases/tag/v1.3.5), not a promoted Stable release.
+Zero1Local is designed primarily for use on a **trusted local network**. This guide describes historical v1.3.5 behavior; [v1.3.5](https://github.com/gigabytegrove/zero1local/releases/tag/v1.3.5) is now a historical Stable release. For current downloads see [release history](../RELEASE-HISTORY.md).
 
 ## Android/mobile access on your LAN
 
