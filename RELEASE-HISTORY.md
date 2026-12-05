@@ -27,6 +27,12 @@ verifying their backups.
 
 ## Alpha testing
 
+**[v1.5.2 Alpha](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.2)**
+
+SHA-256: 29c8e54e98bdf072cbba9dedbaa5c2a5f44accc4eaf0066830de753067ddab5f
+
+Custom catalog deployment and Calden database configuration. Automated source, ARM64 build and archive qualification passed; physical NAS and application testing remain outstanding. NPMi is not yet directly installable.
+
 **[v1.5.1 Alpha](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.1)**
 
 SHA-256: deb6080c1127eaafa881779eb7ebd5519c93935808899b6350ca24f3885d2be9

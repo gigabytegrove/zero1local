@@ -29,7 +29,7 @@ Zero1Local modernizes supported YXS / IronCow Zero1 network-attached storage dev
 
 [Releases and downloads](https://github.com/gigabytegrove/zero1local/releases) · [Release history](RELEASE-HISTORY.md)
 
-**Latest stable release:** [v1.4.18](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18) (December 4, 2026). **Latest Alpha:** [v1.5.1](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.1). · [Report an issue](https://github.com/gigabytegrove/zero1local/issues) · [Syncria](https://github.com/gigabytegrove/syncria)
+**Latest stable release:** [v1.4.18](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18) (December 4, 2026). **Latest Alpha:** [v1.5.2](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.2). · [Report an issue](https://github.com/gigabytegrove/zero1local/issues) · [Syncria](https://github.com/gigabytegrove/syncria)
 
 > [!IMPORTANT]
 > **Download:** [Zero1Local v1.4.18](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18). Package: `Zero1Local-v1.4.18-production.zip` (SHA-256: `fc040da65b7594e5d75716004e9902026701932a8b3a6aa82cf2abc59f0db69d`).
@@ -325,7 +325,7 @@ Never include passwords, Recovery Keys, cloud service credentials, VPN private k
 
 ## Release and deployment status
 
-v1.4.18 includes installation and recovery fixes. Automated build and package tests passed; testing of factory-fresh installations and rollback on physical hardware is ongoing. [v1.5.1 Alpha](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.1) is available for installation and recovery testing. See the [release notes](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18) and [release history](RELEASE-HISTORY.md).
+v1.4.18 includes installation and recovery fixes. Automated build and package tests passed; testing of factory-fresh installations and rollback on physical hardware is ongoing. [v1.5.2 Alpha](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.2) adds custom catalog deployment and Calden installation with an existing PostgreSQL database. NPMi remains blocked by its host-network port requirements. See the [release notes](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18) and [release history](RELEASE-HISTORY.md).
 
 ## Support and feedback
 
