@@ -4,7 +4,7 @@ umask 077
 command -v python3 >/dev/null || { echo 'Python 3 is required.' >&2; exit 1; }
 exec python3 - "$@" <<'PY'
 import argparse, base64, datetime, fcntl, hashlib, ipaddress, json, os
-import pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.request, uuid, zipfile
+import pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.error, urllib.request, uuid, zipfile
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -83,6 +83,14 @@ def alpine_ready(obj):
         and row.get('status') == 'success' for row in rows
     )
 
+def alpine_pull_record(obj):
+    data = obj.get('data') if isinstance(obj, dict) else None
+    rows = data.get('downloading', []) if isinstance(data, dict) else []
+    if not isinstance(rows, list):
+        return None
+    matches = [r for r in rows if isinstance(r, dict) and r.get('imageName') == 'alpine:latest']
+    return max(matches, key=lambda r: str(r.get('created', '')), default=None)
+
 class Installer:
     def __init__(self, args):
         self.args = args
@@ -91,6 +99,8 @@ class Installer:
                    for n in ('10.0.0.0/8','172.16.0.0/12','192.168.0.0/16','169.254.0.0/16')):
             raise ValueError('Use the private IPv4 address of the NAS.')
         self.serial = pathlib.Path(args.serial_file).read_text().strip() if args.serial_file else (args.serial or '')
+        if (args.serial_file is not None or args.serial is not None) and not self.serial:
+            raise ValueError('Explicitly supplied factory serial is empty.')
         if self.serial and not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', self.serial):
             raise ValueError('Invalid serial format.')
         self.state = pathlib.Path.home()/'.local/state/zero1local'
@@ -148,7 +158,8 @@ class Installer:
         return rc == 0
 
     def api(self, method, path, body=None, timeout=30):
-        self.log('Factory API: '+method+' '+path)
+        if not (method == 'GET' and path == '/images'):
+            self.log('Factory API: '+method+' '+path)
         headers = {'Cookie':'serial='+self.serial,'Accept':'application/json'}
         data = None
         if body is not None:
@@ -246,12 +257,50 @@ class Installer:
         self.created=failed
         if failed: raise RuntimeError('Temporary container cleanup failed: '+', '.join(failed))
 
+    def acquire_alpine(self):
+        inventory = self.api('GET','/images')
+        if alpine_ready(inventory):
+            self.log('PASS: Alpine ARM64 already downloaded.')
+            return
+        prior = alpine_pull_record(inventory)
+        retry = bool(prior and prior.get('status') == 'failed')
+        if prior is None or retry:
+            self.log('Retrying failed Alpine pull.' if retry else 'Requesting Alpine ARM64 pull.')
+            self.api('POST','/images/pull',{'imageName':'alpine:latest','retry':retry},90)
+        else:
+            self.log('Existing Alpine acquisition found; monitoring it.')
+        started = time.monotonic()
+        deadline = started + 600
+        previous = None
+        while time.monotonic() < deadline:
+            try:
+                inventory = self.api('GET','/images',timeout=15)
+            except (urllib.error.URLError, TimeoutError) as exc:
+                if isinstance(exc, urllib.error.HTTPError) and exc.code not in (429, 502, 503, 504):
+                    raise
+                self.log('Transient image inventory error: '+str(exc))
+                time.sleep(3)
+                continue
+            if alpine_ready(inventory):
+                self.log('PASS: Alpine ARM64 downloaded.')
+                return
+            row = alpine_pull_record(inventory)
+            status = str(row.get('status', 'unknown')) if row else 'not listed'
+            error = str(row.get('error') or '') if row else ''
+            state = (status, error, str(row.get('created', '')) if row else '')
+            if state != previous:
+                self.log('Factory Alpine status: '+status+(' - '+error if error else ''))
+                previous = state
+            if status == 'failed':
+                # Allow the old failed record a brief grace period after retry.
+                if not (retry and row == prior and time.monotonic()-started < 15):
+                    raise RuntimeError('Factory Alpine pull failed: '+(error or 'no detail')+'. Check NAS Docker daemon logs.')
+            time.sleep(3)
+        raise RuntimeError('Alpine ARM64 pull did not complete within 600 seconds; last state: '+str(previous))
+
     def bootstrap(self):
         pub = self.ensure_key()
-        if not alpine_ready(self.api('GET','/images')):
-            self.api('POST','/images/pull',{'imageName':'alpine:latest','retry':False},90)
-            self.wait(600,lambda: alpine_ready(self.api('GET','/images')),
-                      'Alpine ARM64 pull did not complete; check NAS outbound connectivity.',3)
+        self.acquire_alpine()
         names = ('yxk-root-key-'+datetime.datetime.now().strftime('%H%M%S'),'yxk-ssh-forward')
         inventory = self.api('GET','/containers')
         if any(n in json.dumps(inventory) for n in names):
