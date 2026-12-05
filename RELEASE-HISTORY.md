@@ -25,11 +25,15 @@ and release records are retained for development history.
 Existing installations should upgrade to v1.4.18 after
 verifying their backups.
 
-## In development
+## Alpha testing
 
-v1.5.0 focuses on installation reliability, storage
-initialization, VLAN management, network diagnostics
-and recovery.
+**[v1.5.1 Alpha](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.1)**
+
+SHA-256: deb6080c1127eaafa881779eb7ebd5519c93935808899b6350ca24f3885d2be9
+
+Storage identity checks, verified checkpoint restoration, interrupted-installation safeguards and VLAN reliability. Automated build and archive qualification passed; physical NAS testing remains outstanding.
+
+Previous Alpha: [v1.5.0](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.0).
 
 ## Release channels
 
