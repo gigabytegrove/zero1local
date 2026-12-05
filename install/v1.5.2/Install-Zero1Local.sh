@@ -12,6 +12,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 VERSION = '1.5.2'
 SHA = '29c8e54e98bdf072cbba9dedbaa5c2a5f44accc4eaf0066830de753067ddab5f'
+PAYLOAD_SHA = '7484bbb396c0cf29cabae62894409915ada646af2db51837b6eb0e4058ca9ebc'
 PAYLOAD = 'Zero1Local-v' + VERSION + '.tar.gz'
 ZIP = 'Zero1Local-v' + VERSION + '-production.zip'
 URL = 'https://github.com/gigabytegrove/zero1local/releases/download/v' + VERSION + '/' + ZIP
@@ -115,12 +116,13 @@ class Installer:
         self.created = []
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
 
-    def log(self, msg):
+    def log(self, msg, console=True):
         msg = str(msg)
         if self.serial:
             msg = msg.replace(self.serial, '[serial redacted]')
         stamp = datetime.datetime.now(datetime.timezone.utc).isoformat()
-        print(msg, flush=True)
+        if console:
+            print(msg, flush=True)
         print(stamp+' '+msg, file=self.logfile, flush=True)
 
     def run(self, argv, timeout=30, interactive=False, stream=False):
@@ -145,31 +147,46 @@ class Installer:
             if interactive:
                 stdin.close()
 
-    def ssh(self, port, command, auth=None, interactive=False, stream=False, tty=False):
+    def ssh(self, port, command, auth=None, interactive=False, stream=False, tty=False, quiet=False):
         opts = self.auth if auth is None else auth
         argv = ['ssh','-o','StrictHostKeyChecking=accept-new','-o','ConnectTimeout=8',
                 '-o','ServerAliveInterval=15','-o','ServerAliveCountMax=3',
                 '-o','BatchMode='+('no' if interactive else 'yes'),
                 '-tt' if tty else '-T','-p',str(port),*opts,'root@'+self.ip,command]
         rc, out = self.run(argv, timeout=30, interactive=interactive, stream=stream)
-        if out.strip(): self.log(out.strip())
+        self.log(f"SSH port={port} exit={rc}", console=False)
+        if out.strip(): self.log(out.strip(), console=not quiet)
         if 'REMOTE HOST IDENTIFICATION HAS CHANGED' in out or 'Host key verification failed' in out:
             raise RuntimeError('SSH host key verification failed; verify the target identity before retrying.')
         return rc == 0
 
     def api(self, method, path, body=None, timeout=30):
-        if not (method == 'GET' and path == '/images'):
-            self.log('Factory API: '+method+' '+path)
+        self.log('Factory API: '+method+' '+path, console=not (method == 'GET' and path == '/images'))
+        if body is not None:
+            logged_body = dict(body)
+            if 'env' in logged_body:
+                logged_body['env'] = ['[redacted]' for _ in logged_body['env']]
+            self.log('Factory API request body: '+json.dumps(logged_body, ensure_ascii=True), console=False)
         headers = {'Cookie':'serial='+self.serial,'Accept':'application/json'}
         data = None
         if body is not None:
             headers['Content-Type'] = 'application/json'
             data = json.dumps(body).encode()
         req = urllib.request.Request('http://'+self.ip+API+path, data=data, headers=headers, method=method)
-        with self.opener.open(req, timeout=timeout) as r:
-            raw = r.read(4*1024*1024+1)
+        try:
+            with self.opener.open(req, timeout=timeout) as r:
+                raw = r.read(4*1024*1024+1)
+                self.log(f'Factory API HTTP {r.status}: {method} {path}', console=False)
+        except urllib.error.HTTPError as exc:
+            detail = exc.read(8192).decode('utf-8', errors='replace')
+            self.log(f'Factory API HTTP {exc.code}: {method} {path}: {detail}', console=False)
+            raise
+        except (urllib.error.URLError, TimeoutError) as exc:
+            self.log(f'Factory API transport error: {method} {path}: {exc}', console=False)
+            raise
         if len(raw)>4*1024*1024: raise RuntimeError('Factory API response too large')
         obj = json.loads(raw) if raw.strip() else None
+        self.log('Factory API response: '+method+' '+path+' :: '+json.dumps(obj, ensure_ascii=True), console=False)
         if isinstance(obj,dict) and 'code' in obj and str(obj['code'])!='200':
             raise RuntimeError('Factory API rejected '+method+' '+path+' (code '+str(obj['code'])+')')
         return obj
@@ -202,6 +219,8 @@ class Installer:
             sums[name.strip()] = h.lower()
         for name in (PAYLOAD,'deploy-on-nas.sh'):
             if digest(self.work/name)!=sums.get(name): raise RuntimeError('Member checksum mismatch: '+name)
+        if digest(self.work/PAYLOAD)!=PAYLOAD_SHA:
+            raise RuntimeError('Windows release payload SHA-256 mismatch')
         self.log('PASS: Published ZIP and both deployment members verified.')
 
     def ensure_key(self):
@@ -298,22 +317,35 @@ class Installer:
             time.sleep(3)
         raise RuntimeError('Alpine ARM64 pull did not complete within 600 seconds; last state: '+str(previous))
 
+    def inventory_snapshot(self, reason):
+        # Windows records best-effort inventory evidence; it is not proof of
+        # container creation, start or cleanup on this factory wrapper.
+        try:
+            self.log('Factory inventory snapshot: '+reason, console=False)
+            return self.api('GET','/containers')
+        except Exception as exc:
+            self.log('Factory inventory snapshot unavailable: '+reason+' :: '+str(exc), console=False)
+            return None
+
     def bootstrap(self):
         pub = self.ensure_key()
         self.acquire_alpine()
         names = ('yxk-root-key-'+datetime.datetime.now().strftime('%H%M%S'),'yxk-ssh-forward')
-        inventory = self.api('GET','/containers')
-        if any(n in json.dumps(inventory) for n in names):
+        inventory = self.inventory_snapshot('before bootstrap')
+        if inventory is not None and any(n in json.dumps(inventory) for n in names):
             raise RuntimeError('Factory bootstrap container name already exists; refusing to replace it')
         marker = '/root/.zero1local-factory-root-'+uuid.uuid4().hex[:12]+'.ready'
         try:
             self.create(names[0],KEY_COMMAND,['PUBKEY_B64='+base64.b64encode(pub.encode()).decode()],'bridge',['/:/host:rw'])
             time.sleep(2)
+            self.inventory_snapshot('after key-container start')
             self.create(names[1], 'apk add --no-cache socat >/dev/null 2>&1 || exit 20\nexec socat TCP4-LISTEN:2222,bind='+self.ip+',reuseaddr,fork TCP4:127.0.0.1:22', [],'host',[])
-            self.wait(180,lambda:self.ssh(2222,'test "$(id -u)" = 0'), 'Factory TCP/2222 SSH failed; check socat and appliance egress.')
+            time.sleep(4)
+            self.inventory_snapshot('after forward-container start')
+            self.wait(180,lambda:self.ssh(2222,'test "$(id -u)" = 0',quiet=True), 'Factory TCP/2222 SSH failed; check socat and appliance egress.')
             self.ssh(2222,HOST_COMMAND.replace('__MARKER__',marker))
             prove = 'test "$(id -u)" = 0 && grep -qxF zero1local-factory-root-ready '+marker+' && /usr/sbin/sshd -t'
-            self.wait(30,lambda:self.ssh(22,prove),'Direct root SSH transition failed')
+            self.wait(30,lambda:self.ssh(22,prove,quiet=True),'Direct root SSH transition failed')
             if not self.ssh(22,'rm -f '+marker+' && test "$(id -u)" = 0'):
                 raise RuntimeError('Could not clear bootstrap completion marker')
         except BaseException:
@@ -322,6 +354,7 @@ class Installer:
             raise
         else:
             self.cleanup()
+            self.inventory_snapshot('after exact-ID cleanup')
         if not self.ssh(22,'test "$(id -u)" = 0 && /usr/sbin/sshd -t'):
             raise RuntimeError('Direct root SSH failed after cleanup')
 
@@ -335,12 +368,13 @@ class Installer:
         root = 'test "$(id -u)" = 0'
         if self.key.is_file():
             self.auth=['-o','IdentitiesOnly=yes','-i',str(self.key)]
-        if self.auth and self.ssh(22,root): pass
-        elif self.ssh(22,root,auth=[]): self.auth=[]
+        if self.auth and self.ssh(22,root,quiet=True): pass
+        elif self.ssh(22,root,auth=[],quiet=True): self.auth=[]
         elif self.serial: self.bootstrap()
         elif self.args.interactive_ssh and self.ssh(22,root,auth=[],interactive=True): self.auth=[]
         else: raise RuntimeError('Root unavailable; supply factory --serial-file or --serial, or --interactive-ssh for an existing root password.')
         interactive = self.args.interactive_ssh and not self.auth
+        self.log('PASS: Root SSH established.')
         self.log('[3/6] Creating deployment staging: '+self.remote)
         if not self.ssh(22,'install -d -m 0700 '+self.remote,interactive=interactive): raise RuntimeError('Remote staging failed')
         self.log('[4/6] Uploading release')
@@ -355,6 +389,8 @@ class Installer:
             raise RuntimeError('Official deployment rejected or failed; remote staging retained: '+self.remote)
         if not self.ssh(22,'rm -rf -- '+self.remote,interactive=interactive): self.log('WARNING: remote staging cleanup failed')
         self.log('Installation successful: http://'+self.ip+'/')
+        self.log('Compatibility: http://'+self.ip+':8088/')
+        self.log('Recovery: http://'+self.ip+':8089/')
 
 
 def main():
