@@ -27,6 +27,12 @@ verifying their backups.
 
 ## Alpha testing
 
+**[v1.6.0 Alpha](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0)**
+
+SHA-256: a4d8421b126c2b6054da68a0ba8035ac564dbc10208e44f3cc391bc945891c81
+
+Installation, storage, Docker reliability, setup and recovery improvements. Automated package checks passed; physical upgrade and rollback qualification remain outstanding.
+
 **[v1.5.2 Alpha](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.2)**
 
 SHA-256: 29c8e54e98bdf072cbba9dedbaa5c2a5f44accc4eaf0066830de753067ddab5f

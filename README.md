@@ -29,7 +29,7 @@ Zero1Local modernizes supported YXS / IronCow Zero1 network-attached storage dev
 
 [Releases and downloads](https://github.com/gigabytegrove/zero1local/releases) · [Release history](RELEASE-HISTORY.md)
 
-**Latest stable release:** [v1.4.18](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18) (December 4, 2026). **Latest Alpha:** [v1.5.2](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.2). · [Report an issue](https://github.com/gigabytegrove/zero1local/issues) · [Syncria](https://github.com/gigabytegrove/syncria)
+**Latest stable release:** [v1.4.18](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18) (December 4, 2026). **Latest Alpha:** [v1.6.0](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0). · [Report an issue](https://github.com/gigabytegrove/zero1local/issues) · [Syncria](https://github.com/gigabytegrove/syncria)
 
 > [!IMPORTANT]
 > **Download:** [Zero1Local v1.4.18](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18). Package: `Zero1Local-v1.4.18-production.zip` (SHA-256: `fc040da65b7594e5d75716004e9902026701932a8b3a6aa82cf2abc59f0db69d`).
