@@ -2,6 +2,19 @@
 
 ## Current release
 
+**[Zero1Local v1.6.0 Stable](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0)**
+— December 12, 2026.
+
+[Download Zero1Local v1.6.0](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.0/Zero1Local-v1.6.0-production.zip)
+
+SHA-256: `a4d8421b126c2b6054da68a0ba8035ac564dbc10208e44f3cc391bc945891c81`
+
+Installation, storage protection, Docker reliability, first-run setup and recovery improvements.
+
+Automated source, ARM64 build and package checks passed. Physical upgrade and rollback qualification remain outstanding.
+
+## Previous releases
+
 **[Zero1Local v1.4.18 Stable](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18)**
 — December 4, 2026.
 
@@ -16,22 +29,14 @@ Automated build and package tests passed. Physical
 factory-fresh installation and rollback testing remains
 outstanding.
 
-## Previous releases
-
 Versions prior to v1.4.18 have been withdrawn from public
 distribution due to known defects. Their original packages
 and release records are retained for development history.
 
-Existing installations should upgrade to v1.4.18 after
+Existing installations should upgrade to v1.6.0 after
 verifying their backups.
 
 ## Alpha testing
-
-**[v1.6.0 Alpha](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0)**
-
-SHA-256: a4d8421b126c2b6054da68a0ba8035ac564dbc10208e44f3cc391bc945891c81
-
-Installation, storage, Docker reliability, setup and recovery improvements. Automated package checks passed; physical upgrade and rollback qualification remain outstanding.
 
 **[v1.5.2 Alpha](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.2)**
 

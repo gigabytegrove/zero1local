@@ -29,12 +29,12 @@ Zero1Local modernizes supported YXS / IronCow Zero1 network-attached storage dev
 
 [Releases and downloads](https://github.com/gigabytegrove/zero1local/releases) · [Release history](RELEASE-HISTORY.md)
 
-**Latest stable release:** [v1.4.18](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18) (December 4, 2026). **Latest Alpha:** [v1.6.0](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0). · [Report an issue](https://github.com/gigabytegrove/zero1local/issues) · [Syncria](https://github.com/gigabytegrove/syncria)
+**Latest stable release:** [v1.6.0](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0) (December 12, 2026). **Latest Alpha:** [v1.5.2](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.2). · [Report an issue](https://github.com/gigabytegrove/zero1local/issues) · [Syncria](https://github.com/gigabytegrove/syncria)
 
 > [!IMPORTANT]
-> **Download:** [Zero1Local v1.4.18](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18). Package: `Zero1Local-v1.4.18-production.zip` (SHA-256: `fc040da65b7594e5d75716004e9902026701932a8b3a6aa82cf2abc59f0db69d`).
+> **Download:** [Zero1Local v1.6.0](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0). Package: `Zero1Local-v1.6.0-production.zip` (SHA-256: `a4d8421b126c2b6054da68a0ba8035ac564dbc10208e44f3cc391bc945891c81`).
 >
-> **Release channels:** v1.4.17 and v1.4.18 were promoted from Alpha without changing the original ZIP files. The bundled documentation may still say Alpha; check the GitHub release page for the current channel.
+> **Release channels:** v1.4.17, v1.4.18 and v1.6.0 were promoted from Alpha without changing the original ZIP files. The bundled documentation may still say Alpha; check the GitHub release page for the current channel.
 
 > [!IMPORTANT]
 > Versions prior to v1.4.18 have been withdrawn due to known defects. Existing installations should upgrade to the current Stable release after verifying their backups.
@@ -325,7 +325,7 @@ Never include passwords, Recovery Keys, cloud service credentials, VPN private k
 
 ## Release and deployment status
 
-v1.4.18 includes installation and recovery fixes. Automated build and package tests passed; testing of factory-fresh installations and rollback on physical hardware is ongoing. [v1.5.2 Alpha](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.2) adds custom catalog deployment and Calden installation with an existing PostgreSQL database. NPMi remains blocked by its host-network port requirements. See the [release notes](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18) and [release history](RELEASE-HISTORY.md).
+v1.6.0 Stable includes installation, recovery, storage protection, Docker reliability, first-run setup and application catalog improvements. Two fresh QEMU installations passed on the underlying qualified baseline. Automated source, ARM64 build and package checks passed. Physical upgrade and rollback qualification remain outstanding. See the [release notes](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0) and [release history](RELEASE-HISTORY.md).
 
 ## Support and feedback
 
