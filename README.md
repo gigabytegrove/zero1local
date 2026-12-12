@@ -29,29 +29,42 @@ Zero1Local modernizes supported YXS / IronCow Zero1 network-attached storage dev
 
 [Releases and downloads](https://github.com/gigabytegrove/zero1local/releases) · [Release history](RELEASE-HISTORY.md)
 
-**Latest stable release:** [v1.6.0](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0) (December 12, 2026). **Latest Alpha:** [v1.5.2](https://github.com/gigabytegrove/zero1local/releases/tag/v1.5.2). · [Report an issue](https://github.com/gigabytegrove/zero1local/issues) · [Syncria](https://github.com/gigabytegrove/syncria)
+**Current Stable release:** [v1.6.0](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0) — December 12, 2026. · [Report an issue](https://github.com/gigabytegrove/zero1local/issues)
 
-> [!IMPORTANT]
-> **Download:** [Zero1Local v1.6.0](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0). Package: `Zero1Local-v1.6.0-production.zip` (SHA-256: `a4d8421b126c2b6054da68a0ba8035ac564dbc10208e44f3cc391bc945891c81`).
->
-> **Release channels:** v1.4.17, v1.4.18 and v1.6.0 were promoted from Alpha without changing the original ZIP files. The bundled documentation may still say Alpha; check the GitHub release page for the current channel.
+| Official v1.6.0 downloads | Purpose |
+| --- | --- |
+| [Windows installer](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.0/Install-Zero1Local.ps1) | Downloads and verifies the release, then runs the Windows installer |
+| [Linux installer](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.0/Install-Zero1Local.sh) | Installs from a Linux computer on the same private network |
+| [Production ZIP](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.0/Zero1Local-v1.6.0-production.zip) | Complete installation package and online-update payload |
+| [SHA-256 checksums](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.0/SHA256SUMS.txt) | Verify the downloaded release assets |
 
-> [!IMPORTANT]
-> Versions prior to v1.4.18 have been withdrawn due to known defects. Existing installations should upgrade to the current Stable release after verifying their backups.
+Production ZIP SHA-256: `a4d8421b126c2b6054da68a0ba8035ac564dbc10208e44f3cc391bc945891c81`
+
+**Already running Zero1Local?** Use **Software Updates → Check now** in the management interface. v1.6.0 is available on Stable, Beta and Alpha channels; no channel change is necessary.
 
 > [!CAUTION]
 > **BACK UP YOUR DATA OUTSIDE THE NAS FIRST.** Installation, recovery, upgrades, storage migration, power interruptions, or hardware faults can cause service interruption or permanent data loss. Verify that you can restore from your independent backup. A second folder or drive inside the same appliance is not an independent disaster-recovery backup.
+
+## What's new in v1.6.0
+
+- Factory-fresh storage setup directly in the browser, with explicit disk selection and consent; compatible existing Main Storage is adopted rather than reformatted.
+- Streamlined first-run account creation and a required, verified first shared folder with authenticated or anonymous SMB access and optional NFSv3.
+- Stronger storage identity checks, installation and update transaction safeguards, verified configuration restoration and recovery after eligible interrupted installations.
+- Docker ownership and readiness improvements, custom application catalog deployment and Calden installation with an existing PostgreSQL database.
+- Improved VLAN safeguards, update diagnostics and bounded rollback/staging retention.
+
+See the [v1.6.0 release notes](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0) for release-specific details.
 
 ## Features
 
 | Category | What Zero1Local manages |
 | --- | --- |
-| **Storage** | Disks and SMART health, Main Storage state, supported RAID management, USB storage, hardware conditions, guarded storage operations |
-| **Files & sharing** | Browser File Manager, shared folders, users, groups, access permissions, SMB, optional NFS |
+| **Storage** | Disks and SMART health, Main Storage, supported single-disk/RAID0/RAID1 setup and adoption, USB storage, guarded storage operations |
+| **Files & sharing** | Browser File Manager, shared folders, users, groups, account policies, SMB, optional NFSv3 and Collabora Office integration |
 | **Protection** | Local/USB backup and restore, **native NAS-to-NAS replication**, appropriate filesystem-native snapshots where available |
-| **Applications** | Docker containers, images, networks, volumes, Compose stacks, supported application catalog |
+| **Applications** | Docker containers, images, networks, volumes, Compose stacks, built-in and custom application catalog |
 | **Connectivity** | LAN settings, hostnames, DNS, VLANs, guarded network changes |
-| **Monitoring** | Appliance health, Notifications and activity (including background tasks), diagnostics and service state |
+| **Monitoring** | Appliance health, Action Center, Task Center, Notifications, diagnostics and service state |
 | **System** | In-UI software updater, maintenance, activity history, separate recovery and eligible rollback |
 | **Phone Transfer** | Android USB/MTP file transfers on compatible hardware, optional managed offload workflows |
 | **Guidance** | Built-in Help for the functions available on your appliance |
@@ -61,8 +74,8 @@ Availability varies by hardware, kernel capabilities, filesystem, installed serv
 ### Interface and device controls
 
 - **Users & Groups** has separate **Users**, **Groups**, and **Account Policies** pages.
-- **Mobile access on your LAN** remains available for authenticated Android/mobile pairing, allowed shared folders, browsing, uploads and downloads. The earlier managed WireGuard/VPN, cellular bootstrap and automatic public router mapping features have been retired; there is no need to expose the NAS to the Internet to use the LAN mobile client.
-- **System-managed device accounts** remain protected and are not presented as regular user accounts. The NAS does not delete factory-era filesystem identities just to simplify the UI.
+- **Mobile access on your LAN:** authenticated Android/mobile pairing, access to permitted shared folders, browsing, uploads and downloads. No public port forwarding is needed.
+- **System-managed device accounts** are protected and kept separate from regular file-access users.
 - **Status lights** have in-app animated examples for steady, fast-flashing and slow-flashing green/yellow/red indicators. A yellow power light and a yellow drive light mean different things; use **Hardware → Customize lights** or **Help → Status light meanings** for the illustrated guide.
 - **Quotas** require the supported filesystem/mount configuration and the `setquota` utility. Installing the optional tool does not automatically turn on filesystem quotas, remount your drives or reformat storage.
 
@@ -96,11 +109,11 @@ Never create test files in an unverified `/disk0` mount, run unplanned filesyste
 
 **Files and access:** Create and manage eligible shared folders; administer local users, groups, and permissions; work through the web File Manager; and share data using SMB or optional supported NFS services. Confirm that share paths actually reside on the expected mounted storage before changing permissions.
 
-**Containers:** Zero1Local can adopt and manage an existing Docker engine, including supported Compose workloads, images, networks and volumes. If containers appear to be missing, check that Docker is using its original data directory before making changes. Container features are optional, not requirements for NAS operation.
+**Containers:** Manage Docker containers, Compose workloads, images, networks and volumes, deploy supported catalog applications, and add custom catalog images. Compatible existing Docker data is preserved. If containers appear missing, verify the actual Docker data root before making changes.
 
 **Network controls:** Manage supported DNS, hostname, VLAN, and LAN settings, with safeguards for changes that could disconnect administrators. Avoid exposing any of these management services to the public Internet.
 
-**Monitoring:** Home summarizes appliance health and items needing attention. **Notifications** shows unread notices, active tasks and completed activity. Background work remains accessible through its task details and history.
+**Monitoring:** Home summarizes appliance health; Action Center identifies issues requiring attention, Task Center tracks operations, and Notifications presents notices and activity.
 
 **Phone transfers:** USB/MTP is the primary established Android transfer path. Phone hardware and protocol availability vary. Unlock the device and select its file-transfer USB mode before expecting browsing/offload.
 
@@ -139,27 +152,43 @@ Syncria manages its own configuration and updates, and works independently with 
 4. Confirm the intended [GitHub Release](https://github.com/gigabytegrove/zero1local/releases) supports your device and review its notes and checksums.
 5. Use only an intact, matched release package. Do not mix installer files between versions.
 
-### Download the official production package
+### Choose an installation method
 
-Download the production ZIP from [Releases](https://github.com/gigabytegrove/zero1local/releases):
+For a factory-stock NAS, download the standalone installer for your computer from the official v1.6.0 assets above. Run it on the same private network as the NAS; do not run it on the NAS itself. Both launchers verify the corresponding production ZIP before deployment.
 
-```text
-Zero1Local-vX.Y.Z-production.zip
+**Windows (PowerShell):** From the folder containing the downloaded standalone installer:
+
+```powershell
+.\Install-Zero1Local.ps1
 ```
 
-The expected production ZIP includes these five top-level files:
+Enter the NAS private IPv4 address and the factory serial when prompted. The launcher downloads and verifies the ZIP automatically. The serial is encoded in the QR code on the device label; keep it private.
+
+**Linux:** From the folder containing the downloaded standalone installer, with Bash, Python 3 and OpenSSH client tools available:
+
+```bash
+bash ./Install-Zero1Local.sh
+```
+
+Enter the NAS private IPv4 address and factory serial when prompted. The launcher downloads and verifies the ZIP automatically.
+
+### Manual package verification
+
+For offline package preparation or an existing rooted NAS, download the [production ZIP](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.0/Zero1Local-v1.6.0-production.zip). Verify its SHA-256 against the published checksum above, then extract it into an empty folder.
+
+The production ZIP contains:
 
 ```text
 Install-Zero1Local.ps1
 README.txt
 SHA256SUMS.txt
-Zero1Local-vX.Y.Z.tar.gz
+Zero1Local-v1.6.0.tar.gz
 deploy-on-nas.sh
 ```
 
-Unzip into an empty folder. Review `SHA256SUMS.txt` and verify that the included files match their published hashes. The installer pins the corresponding runtime tarball checksum; an asset or digest mismatch is a **stop condition**.
+The standalone launchers published separately on GitHub are not the same files as the installer inside the ZIP.
 
-From PowerShell inside the extracted folder, this read-only check validates the manifest entries:
+From PowerShell inside the extracted folder, this read-only check validates the included manifest:
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -179,11 +208,11 @@ foreach ($entry in Get-Content -LiteralPath '.\SHA256SUMS.txt') {
 }
 ```
 
-A matching checksum catches corruption or inconsistent files. It does not, by itself, authenticate a malicious source; download from the official repository.
+A missing file or checksum mismatch is a stop condition. Download only from the official repository, and do not mix release files.
 
-### Windows installer: already rooted or existing installation
+### Manual Windows installation: already rooted
 
-Run the cumulative Windows installer in the extracted release folder:
+Run the full Windows installer from the extracted production ZIP when authorized root SSH access is already available. Existing Zero1Local installations should normally use the in-app updater instead:
 
 ```powershell
 .\Install-Zero1Local.ps1 <NAS-IP>
@@ -191,9 +220,9 @@ Run the cumulative Windows installer in the extracted release folder:
 
 Replace `<NAS-IP>` with the appliance IP. Existing authorized root SSH access must work for this path.
 
-### Windows installer: factory-stock IronCow Zero1
+### Manual Windows installation: factory-stock IronCow Zero1
 
-For an unrooted/factory-stock compatible IronCow Zero1, the supported installer path accepts the device serial number:
+The full Windows installer inside the extracted ZIP also supports the factory bootstrap using the device serial:
 
 ```powershell
 .\Install-Zero1Local.ps1 <NAS-IP> -Serial '<NAS-SERIAL>'
@@ -206,9 +235,18 @@ The installer verifies payload integrity, compatibility, storage readiness, reco
 > [!WARNING]
 > First-time installation modifies appliance management. Do not bypass preflight checks, manually repartition drives, flash firmware, or improvise factory bootstrap. If any safety check fails, investigate the cause instead of forcing deployment.
 
-### Factory-fresh storage and installation failures
+### Factory-fresh storage setup
 
-A never-registered appliance may have no initialized Main Storage. The installer deliberately refuses to use root/eMMC for user files. With established authorized root access, collect read-only storage evidence:
+On a factory-stock NAS with eligible unconfigured disks, keep the installer running and open the management address printed by the installer.
+
+1. Select Single drive, RAID 0 or RAID 1 from the options supported by the detected disks.
+2. Choose the eligible drives, enter the device serial, review the storage selection and explicitly authorize creation of Main Storage. Creating a new array erases the selected disks.
+3. Follow initialization and activation progress. Do not disconnect power or close the installer while it is working.
+4. When activation completes, set the web administrator credentials and finish the browser setup wizard.
+
+Compatible, positively identified existing ext4 or XFS Main Storage can be adopted without creating a new array. NTFS/fuseblk is not a supported adoption path. Never format unknown drives or force a failed storage preflight.
+
+If installation fails, retain the installer log and appliance installation evidence. Eligible interrupted fresh installations can be resumed from the independent Recovery Environment. For read-only storage diagnostics from an already authorized root session:
 
 ```bash
 lsblk -o NAME,PATH,SIZE,TYPE,FSTYPE,UUID,MOUNTPOINT,MODEL
@@ -216,11 +254,16 @@ findmnt -n -o SOURCE,FSTYPE,OPTIONS --mountpoint /disk0
 cat /proc/mdstat
 ```
 
-An independently backed-up, positively identified ext4 or XFS data volume mounted read-write at `/disk0` can be adopted through the supported installer. NTFS/fuseblk is not a supported adoption path. Do not format unknown drives, mount individual RAID members or remove the storage guard to bypass preflight. Ask for help with the inventory if unsure. For a failed install, preserve `/var/log/zero1-local/install-*.log` and the Windows installer log, redacting credentials before sharing. See [issue #4](https://github.com/gigabytegrove/zero1local/issues/4) for the known v1.4.17 fresh-install and rollback report; v1.4.18 Stable contains targeted corrections; complete physical qualification remains outstanding.
+### First login and setup
 
-### First login and checklist
+After activation, complete the browser wizard:
 
-After a successful installation, on the **private LAN**:
+1. Set the protected web administrator password and appliance identity.
+2. Create file-access users and groups if desired. Use **Save & Continue**, **Save & Add Another**, or skip account creation. File-access accounts are separate from the protected web administrator.
+3. Create the first shared folder on Main Storage. Choose authenticated or anonymous SMB access, read-only or read/write permissions, and optional **Allow Linux file sharing (NFS)**. One usable share is required to finish setup. If verification fails, correct the reported issue and retry without duplicating the saved folder.
+4. Review the saved configuration and select **Finish setup** to open the dashboard.
+
+Management addresses on the **private LAN**:
 
 | Address | Purpose |
 | --- | --- |
@@ -229,13 +272,13 @@ After a successful installation, on the **private LAN**:
 | `http://<NAS-IP>:8089/` | Separate Recovery Environment |
 | `http://<NAS-IP>:8090/` | Session-independent update progress monitor |
 
-Confirm Main Storage, RAID, shares and permissions, network connectivity, and backup destinations. Run the built-in diagnostics. Go to **System → Recovery** and save the **Recovery Key off the NAS**. It is separate from the ordinary administrator password. HTTP should only be used on a trusted, controlled network; arrange supported HTTPS or protected VPN access for less-trusted paths.
+Confirm Main Storage, RAID, shares and permissions, network connectivity, and backup destinations. Run the built-in diagnostics. Open **Support & Recovery** and save the **Recovery Key off the NAS**. It is separate from the ordinary administrator password. HTTP should only be used on a trusted, controlled network; arrange supported HTTPS or protected VPN access for less-trusted paths.
 
 ## Updating from inside Zero1Local
 
-For a running appliance, the top-level **Updates** navigation entry is the primary, preferred upgrade path. The appliance checks GitHub Releases, downloads the matching ZIP, verifies it, stages the upgrade, reports progress and handles supported rollback. Updates are managed directly within Zero1Local, independently of third-party container platforms.
+For a running appliance, open **Software Updates** (the Updates navigation destination) for the preferred upgrade path. The appliance checks GitHub Releases, downloads the matching ZIP, verifies it, stages the upgrade, reports progress and handles supported rollback. Updates are managed directly within Zero1Local, independently of third-party container platforms.
 
-The Updates screen distinguishes **Installed**, **Latest found**, **Last checked**, and whether an update is eligible. Select **Check now** to force a fresh check rather than relying on cached discovery.
+The Software Updates screen distinguishes **Installed**, **Latest found**, **Last checked**, and whether an update is eligible. Select **Check now** to force a fresh check rather than relying on cached discovery.
 
 | Channel | Eligible releases |
 | --- | --- |
@@ -244,7 +287,7 @@ The Updates screen distinguishes **Installed**, **Latest found**, **Last checked
 | **Alpha** | All published release classes |
 | **Draft** | Never included |
 
-Advanced settings control the channel. A prerelease does not appear on Stable; a source-code version bump does not create an updater-visible release. A new version must be **published with an exact matching `Zero1Local-vX.Y.Z-production.zip` asset**.
+Advanced settings control the channel. Stable is recommended for ordinary use. v1.6.0 is a Stable release and is discoverable on all three channels. Checking for updates does not install an update automatically. The updater requires the exact matching published production ZIP.
 
 A typical update consists of download, checksums, staged validation, storage/compatibility checks, rollback preparation, activation, service restart, health verification, and cleanup. The status-only independent Update Monitor on port **8090** follows the transaction while the main service restarts.
 
@@ -296,7 +339,7 @@ Zero1Local is designed for a **trusted local network or segmented VLAN**. No pub
 
 **A listener is not automatically Internet-accessible.** Loopback bindings (`127.0.0.1` and `::1`) accept only NAS-local traffic. Wildcard bindings may accept traffic from multiple NAS interfaces, but the actual firewall, VLAN and router policy determine accessibility. A common port label is a hint when Linux cannot identify the owning process. See the [network and LAN mobile guide](docs/LAN-MOBILE-AND-NETWORK.md).
 
-**Do not forward NAS management, recovery, SMB, NFS, or SSH services to the open Internet.** Use a firewall and trusted private VPN where remote administration is necessary. The retained vendor OS/kernel may no longer receive all upstream security fixes. VLAN isolation, least privilege, working backups and carefully controlled access are particularly important.
+**Do not forward NAS management, recovery, SMB, NFS, or SSH services to the open Internet.** Use a firewall and trusted private VPN where remote administration is necessary. The retained Debian 11 vendor OS is beyond its regular LTS support period, and the vendor kernel may lack current upstream security fixes. VLAN isolation, least privilege, working backups and carefully controlled access are particularly important.
 
 Never include passwords, Recovery Keys, cloud service credentials, VPN private keys, SSH keys, full connection files or user data in a public support report.
 
@@ -314,18 +357,15 @@ Never include passwords, Recovery Keys, cloud service credentials, VPN private k
 | **Replication fails** | Check trusted peer access, storage space, permissions and Task Center job output |
 | **Installation rolled back** | Preserve the specific installer log/transaction state; do not repeatedly bypass safety preflight |
 
-## Platform compatibility and release channels
+## Release qualification
 
-- **Device focus:** YXS / IronCow Zero1 NAS hardware using the supported ARM64 profile.
-- **Operating environment:** Existing vendor OS, kernel and boot environment on a private, controlled network.
-- **Storage:** RAID, snapshots and filesystem operations follow the actual hardware and filesystem capabilities.
-- **NAS replication:** Native replication between supported Zero1Local appliances.
-- **Cloud/NAS sync:** **[Syncria](https://github.com/gigabytegrove/syncria)** connects cloud storage with Zero1Local or another NAS.
-- **Updates:** Stable, Beta/Release Candidate and Alpha are selected under **Updates → Advanced**. Review release qualification and compatibility notes before installing.
+v1.6.0 is the current Stable release. Automated source regression, ARM64 build and package verification passed. The underlying v1.5.2.1 installation baseline passed two fresh QEMU installations, with the final run confirming RAID1, reboot persistence, independent recovery, Docker ownership, NFSv3/RPC, Collabora integration and authenticated SMB/NFSv3 client I/O.
 
-## Release and deployment status
+These results do not establish physical-device upgrade or rollback qualification for the final v1.6.0 package. Use independent backups before installation or updates.
 
-v1.6.0 Stable includes installation, recovery, storage protection, Docker reliability, first-run setup and application catalog improvements. Two fresh QEMU installations passed on the underlying qualified baseline. Automated source, ARM64 build and package checks passed. Physical upgrade and rollback qualification remain outstanding. See the [release notes](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0) and [release history](RELEASE-HISTORY.md).
+The original package bytes are unchanged from their initial publication. If bundled documentation identifies the original Alpha build, the [current GitHub release metadata](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0) governs the actual Stable channel.
+
+Historical releases and their qualification records are maintained in [RELEASE-HISTORY.md](RELEASE-HISTORY.md).
 
 ## Support and feedback
 
