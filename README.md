@@ -29,31 +29,34 @@ Zero1Local modernizes supported YXS / IronCow Zero1 network-attached storage dev
 
 [Releases and downloads](https://github.com/gigabytegrove/zero1local/releases) · [Release history](RELEASE-HISTORY.md)
 
-**Current Stable release:** [v1.6.0](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0) — December 12, 2026. · [Report an issue](https://github.com/gigabytegrove/zero1local/issues)
+**Current Stable release (REQUIRED UPDATE):** [v1.6.1](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.1) — December 26, 2026. · [Report an issue](https://github.com/gigabytegrove/zero1local/issues)
 
-| Official v1.6.0 downloads | Purpose |
+| Official v1.6.1 downloads | Purpose |
 | --- | --- |
-| [Windows installer](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.0/Install-Zero1Local.ps1) | Downloads and verifies the release, then runs the Windows installer |
-| [Linux installer](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.0/Install-Zero1Local.sh) | Installs from a Linux computer on the same private network |
-| [Production ZIP](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.0/Zero1Local-v1.6.0-production.zip) | Complete installation package and online-update payload |
-| [SHA-256 checksums](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.0/SHA256SUMS.txt) | Verify the downloaded release assets |
+| [Windows installer](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.1/Install-Zero1Local.ps1) | Downloads and verifies the release, then runs the Windows installer |
+| [Linux installer](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.1/Install-Zero1Local.sh) | Installs from a Linux computer on the same private network |
+| [Production ZIP](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.1/Zero1Local-v1.6.1-production.zip) | Complete installation package and online-update payload |
+| [SHA-256 checksums](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.1/SHA256SUMS.txt) | Verify the downloaded release assets |
 
-Production ZIP SHA-256: `a4d8421b126c2b6054da68a0ba8035ac564dbc10208e44f3cc391bc945891c81`
+Production ZIP SHA-256: `1f7df42c756aeabcb2e6ab3fde432785f54eea5478b84455cbecb392d5a3cbb8`
 
-**Already running Zero1Local?** Use **Software Updates → Check now** in the management interface. v1.6.0 is available on Stable, Beta and Alpha channels; no channel change is necessary.
+> [!IMPORTANT]
+> **Required update:** Install v1.6.1 as soon as possible on affected earlier versions to stop unnecessary DNS traffic. Installation must be initiated by the administrator.
+
+**Already running Zero1Local?** Use **Software Updates → Check now** in the management interface. v1.6.1 is available on Stable, Beta and Alpha channels; no channel change is necessary.
 
 > [!CAUTION]
 > **BACK UP YOUR DATA OUTSIDE THE NAS FIRST.** Installation, recovery, upgrades, storage migration, power interruptions, or hardware faults can cause service interruption or permanent data loss. Verify that you can restore from your independent backup. A second folder or drive inside the same appliance is not an independent disaster-recovery backup.
 
-## What's new in v1.6.0
+## What's new in v1.6.1
 
-- Factory-fresh storage setup directly in the browser, with explicit disk selection and consent; compatible existing Main Storage is adopted rather than reformatted.
-- Streamlined first-run account creation and a required, verified first shared folder with authenticated or anonymous SMB access and optional NFSv3.
-- Stronger storage identity checks, installation and update transaction safeguards, verified configuration restoration and recovery after eligible interrupted installations.
-- Docker ownership and readiness improvements, custom application catalog deployment and Calden installation with an existing PostgreSQL database.
-- Improved VLAN safeguards, update diagnostics and bounded rollback/staging retention.
+- Corrects excessive upstream DNS requests caused by unresolved local appliance hostnames.
+- Reconciles local hostname mappings at startup and after configuration changes, without DNS polling.
+- Preserves factory and administrator hosts entries and replaces only stale Zero1Local-owned entries.
+- Uses an address-independent loopback mapping and backs off failed reconciliation attempts.
+- Retains existing installation, update, rollback, recovery, SMB, NFS and Docker architecture.
 
-See the [v1.6.0 release notes](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0) for release-specific details.
+See the [v1.6.1 release notes](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.1) for details. No DNS server, firewall or storage configuration changes are required.
 
 ## Features
 
@@ -154,7 +157,7 @@ Syncria manages its own configuration and updates, and works independently with 
 
 ### Choose an installation method
 
-For a factory-stock NAS, download the standalone installer for your computer from the official v1.6.0 assets above. Run it on the same private network as the NAS; do not run it on the NAS itself. Both launchers verify the corresponding production ZIP before deployment.
+For a factory-stock NAS, download the standalone installer for your computer from the official v1.6.1 assets above. Run it on the same private network as the NAS; do not run it on the NAS itself. Both launchers verify the corresponding production ZIP before deployment.
 
 **Windows (PowerShell):** From the folder containing the downloaded standalone installer:
 
@@ -174,7 +177,7 @@ Enter the NAS private IPv4 address and factory serial when prompted. The launche
 
 ### Manual package verification
 
-For offline package preparation or an existing rooted NAS, download the [production ZIP](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.0/Zero1Local-v1.6.0-production.zip). Verify its SHA-256 against the published checksum above, then extract it into an empty folder.
+For offline package preparation or an existing rooted NAS, download the [production ZIP](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.1/Zero1Local-v1.6.1-production.zip). Verify its SHA-256 against the published checksum above, then extract it into an empty folder.
 
 The production ZIP contains:
 
@@ -182,7 +185,7 @@ The production ZIP contains:
 Install-Zero1Local.ps1
 README.txt
 SHA256SUMS.txt
-Zero1Local-v1.6.0.tar.gz
+Zero1Local-v1.6.1.tar.gz
 deploy-on-nas.sh
 ```
 
@@ -287,7 +290,7 @@ The Software Updates screen distinguishes **Installed**, **Latest found**, **Las
 | **Alpha** | All published release classes |
 | **Draft** | Never included |
 
-Advanced settings control the channel. Stable is recommended for ordinary use. v1.6.0 is a Stable release and is discoverable on all three channels. Checking for updates does not install an update automatically. The updater requires the exact matching published production ZIP.
+Advanced settings control the channel. Stable is recommended for ordinary use. v1.6.1 is a Stable release and is discoverable on all three channels. Checking for updates does not install an update automatically. The updater requires the exact matching published production ZIP.
 
 A typical update consists of download, checksums, staged validation, storage/compatibility checks, rollback preparation, activation, service restart, health verification, and cleanup. The status-only independent Update Monitor on port **8090** follows the transaction while the main service restarts.
 
@@ -359,7 +362,9 @@ Never include passwords, Recovery Keys, cloud service credentials, VPN private k
 
 ## Release qualification
 
-v1.6.0 is the current Stable release. Automated source regression, ARM64 build and package verification passed. The underlying v1.5.2.1 installation baseline passed two fresh QEMU installations, with the final run confirming RAID1, reboot persistence, independent recovery, Docker ownership, NFSv3/RPC, Collabora integration and authenticated SMB/NFSv3 client I/O.
+v1.6.1 is the current Stable release and a required network reliability update. See the [published release notes](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.1) for the fix and package identity.
+
+For the previous v1.6.0 Stable release, automated source regression, ARM64 build and package verification passed. The underlying v1.5.2.1 installation baseline passed two fresh QEMU installations, with the final run confirming RAID1, reboot persistence, independent recovery, Docker ownership, NFSv3/RPC, Collabora integration and authenticated SMB/NFSv3 client I/O.
 
 These results do not establish physical-device upgrade or rollback qualification for the final v1.6.0 package. Use independent backups before installation or updates.
 
