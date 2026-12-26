@@ -2,6 +2,17 @@
 
 ## Current release
 
+**[Zero1Local v1.6.1 Stable — REQUIRED UPDATE](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.1)**
+— December 26, 2026.
+
+[Download Zero1Local v1.6.1](https://github.com/gigabytegrove/zero1local/releases/download/v1.6.1/Zero1Local-v1.6.1-production.zip)
+
+SHA-256: `1f7df42c756aeabcb2e6ab3fde432785f54eea5478b84455cbecb392d5a3cbb8`
+
+Corrects excessive upstream DNS queries caused by unresolved appliance hostnames. Reconciles local hostname mappings without DNS polling, preserves administrator entries, and backs off failed reconciliation attempts. Affected installations should update as soon as possible after verifying independent backups. No DNS server, firewall or storage changes are required.
+
+## Previous releases
+
 **[Zero1Local v1.6.0 Stable](https://github.com/gigabytegrove/zero1local/releases/tag/v1.6.0)**
 — December 12, 2026.
 
@@ -12,8 +23,6 @@ SHA-256: `a4d8421b126c2b6054da68a0ba8035ac564dbc10208e44f3cc391bc945891c81`
 Installation, storage protection, Docker reliability, first-run setup and recovery improvements.
 
 Automated source, ARM64 build and package checks passed. Physical upgrade and rollback qualification remain outstanding.
-
-## Previous releases
 
 **[Zero1Local v1.4.18 Stable](https://github.com/gigabytegrove/zero1local/releases/tag/v1.4.18)**
 — December 4, 2026.
@@ -33,7 +42,7 @@ Versions prior to v1.4.18 have been withdrawn from public
 distribution due to known defects. Their original packages
 and release records are retained for development history.
 
-Existing installations should upgrade to v1.6.0 after
+Existing installations should upgrade to v1.6.1 after
 verifying their backups.
 
 ## Alpha testing
